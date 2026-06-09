@@ -1,0 +1,217 @@
+[
+  {
+    "page": 1,
+    "items": [
+      {
+        "type": "text",
+        "text": "DocuMorph Test Document",
+        "font_size": 18.0
+      },
+      {
+        "type": "text",
+        "text": "1. Introduction",
+        "font_size": 14.0
+      },
+      {
+        "type": "text",
+        "text": "This document is designed to test the DocuMorph system. It contains theoretical explanations,",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "mathematical expressions, and mixed content. The goal is to evaluate document understanding,",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "visualization planning, and intent extraction.",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "2. Theory Section: Machine Learning",
+        "font_size": 14.0
+      },
+      {
+        "type": "text",
+        "text": "Machine learning is a subfield of artificial intelligence that focuses on enabling systems to learn",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "from data. It is broadly classified into supervised learning, unsupervised learning, and reinforcement",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "learning.",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "Supervised learning uses labeled data to train models, while unsupervised learning discovers",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "patterns in unlabeled data. Reinforcement learning relies on rewards and penalties.",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "3. Math Section: Gradient Descent",
+        "font_size": 14.0
+      },
+      {
+        "type": "text",
+        "text": "Gradient descent is an optimization algorithm used to minimize a loss function. The update rule is",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "given by:",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "\u03b8  =  \u03b8   \u2212   \u03b1   \u2207 J( \u03b8 )",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "where  \u03b8  represents the parameters,  \u03b1  is the learning rate, and  \u2207 J( \u03b8 ) is the gradient of the loss",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "function.",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "4. Mixed Section: Signal Analysis",
+        "font_size": 14.0
+      },
+      {
+        "type": "text",
+        "text": "In signal processing, signals can be represented in both time and frequency domains. The Fourier",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "Transform allows us to convert a time-domain signal x(t) into a frequency-domain representation",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "X(f).",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "X(f) =  \u222b  x(t) e^( \u2212 j2 \u03c0 ft) dt",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "5. Conclusion",
+        "font_size": 14.0
+      },
+      {
+        "type": "text",
+        "text": "This document includes theory-heavy sections, math-heavy sections, and mixed content. It is",
+        "font_size": 10.0
+      },
+      {
+        "type": "text",
+        "text": "suitable for testing document classification, scene graph generation, and visualization strategies.",
+        "font_size": 10.0
+      }
+    ]
+  },
+  {
+    "page": 2,
+    "items": [
+      {
+        "type": "text",
+        "text": "Academic Extension: Machine Learning Theory",
+        "font_size": 14.0
+      },
+      {
+        "type": "text",
+        "text": "Machine learning is a subfield of artificial intelligence that focuses on enabling computational",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "systems to improve their performance through experience. Unlike conventional rule-based",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "programs, machine learning systems adaptively infer patterns from data using mathematical",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "optimization and statistical reasoning.",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "From a formal perspective, a system is said to learn from experience (E) with respect to a task",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "(T) and a performance measure (P) if its performance at task T, measured by P, improves with",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "experience E. This definition emphasizes the role of data, objective functions, and evaluation",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "metrics.",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "Most learning algorithms can be framed as optimization problems where a loss function is",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "minimized over a parameter space. One of the most widely used optimization methods is",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "gradient descent, whose update rule is given by:",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "\u03b8 t+1  =  \u03b8 t   \u2212   \u03b1   \u2207 J( \u03b8 t )",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "Here,  \u03b8  denotes the model parameters,  \u03b1  represents the learning rate, and  \u2207 J( \u03b8 ) is the gradient",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "of the loss function. The stability and convergence of gradient-based methods depend on the",
+        "font_size": 11.0
+      },
+      {
+        "type": "text",
+        "text": "choice of learning rate and the geometry of the loss landscape.",
+        "font_size": 11.0
+      }
+    ]
+  }
+]

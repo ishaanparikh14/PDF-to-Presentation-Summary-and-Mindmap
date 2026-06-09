@@ -1,0 +1,138 @@
+{
+  "document_title": "1. Introduction",
+  "total_scenes": 11,
+  "scenes": [
+    {
+      "scene_id": 1,
+      "section": "1. Introduction",
+      "unit_type": "narrative",
+      "ppt_layout": "full_bleed_visual",
+      "camera_motion": "pan_right",
+      "duration_seconds": 5,
+      "content": {
+        "text": "This document is designed to test the DocuMorph system. It contains theoretical explanations, mathematical expressions, and mixed content. The goal is to evaluate document understanding, visualization planning, and intent extraction.",
+        "narration": "This document is designed to test the DocuMorph system. It contains theoretical explanations, mathematical expressions, and mixed content. The goal is to evaluate document understanding, visualization planning, and intent extraction."
+      }
+    },
+    {
+      "scene_id": 2,
+      "section": "2. Theory Section: Machine Learning",
+      "unit_type": "narrative",
+      "ppt_layout": "text_left_image_right",
+      "camera_motion": "static",
+      "duration_seconds": 5,
+      "content": {
+        "text": "Machine learning is a subfield of artificial intelligence that focuses on enabling systems to learn from data. It is broadly classified into supervised learning, unsupervised learning, and reinforcement learning. Supervised learning uses labeled data to train models, while unsupervised learning discovers patterns in unlabeled data. Reinforcement learning relies on rewards and penalties.",
+        "narration": "Machine learning is a subfield of artificial intelligence that focuses on enabling systems to learn from data. It is broadly classified into supervised learning, unsupervised learning, and reinforcement learning. Supervised learning uses labeled data to train models, while unsupervised learning discovers patterns in unlabeled data. Reinforcement learning relies on rewards and penalties."
+      }
+    },
+    {
+      "scene_id": 3,
+      "section": "3. Math Section: Gradient Descent",
+      "unit_type": "narrative",
+      "ppt_layout": "text_left_image_right",
+      "camera_motion": "pan_right",
+      "duration_seconds": 5,
+      "content": {
+        "text": "Gradient descent is an optimization algorithm used to minimize a loss function. The update rule is given by:",
+        "narration": "Gradient descent is an optimization algorithm used to minimize a loss function. The update rule is given by:"
+      }
+    },
+    {
+      "scene_id": 4,
+      "section": "3. Math Section: Gradient Descent",
+      "unit_type": "equation",
+      "ppt_layout": "equation_focus",
+      "camera_motion": "slow_zoom",
+      "duration_seconds": 8,
+      "content": {
+        "equation": "\u03b8  =  \u03b8   \u2212   \u03b1   \u2207 J( \u03b8 )",
+        "narration": "Let us carefully understand this equation step by step."
+      }
+    },
+    {
+      "scene_id": 5,
+      "section": "3. Math Section: Gradient Descent",
+      "unit_type": "narrative",
+      "ppt_layout": "minimal_centered",
+      "camera_motion": "slow_zoom",
+      "duration_seconds": 5,
+      "content": {
+        "text": "where  \u03b8  represents the parameters,  \u03b1  is the learning rate, and  \u2207 J( \u03b8 ) is the gradient of the loss function.",
+        "narration": "where  \u03b8  represents the parameters,  \u03b1  is the learning rate, and  \u2207 J( \u03b8 ) is the gradient of the loss function."
+      }
+    },
+    {
+      "scene_id": 6,
+      "section": "4. Mixed Section: Signal Analysis",
+      "unit_type": "narrative",
+      "ppt_layout": "equation_focus",
+      "camera_motion": "slow_zoom",
+      "duration_seconds": 5,
+      "content": {
+        "text": "In signal processing, signals can be represented in both time and frequency domains. The Fourier Transform allows us to convert a time-domain signal x(t) into a frequency-domain representation X(f).",
+        "narration": "In signal processing, signals can be represented in both time and frequency domains. The Fourier Transform allows us to convert a time-domain signal x(t) into a frequency-domain representation X(f)."
+      }
+    },
+    {
+      "scene_id": 7,
+      "section": "4. Mixed Section: Signal Analysis",
+      "unit_type": "equation",
+      "ppt_layout": "equation_focus",
+      "camera_motion": "slow_zoom",
+      "duration_seconds": 8,
+      "content": {
+        "equation": "X(f) =  \u222b  x(t) e^( \u2212 j2 \u03c0 ft) dt",
+        "narration": "Let us carefully understand this equation step by step."
+      }
+    },
+    {
+      "scene_id": 8,
+      "section": "5. Conclusion",
+      "unit_type": "narrative",
+      "ppt_layout": "image_left_text_right",
+      "camera_motion": "slow_zoom",
+      "duration_seconds": 5,
+      "content": {
+        "text": "This document includes theory-heavy sections, math-heavy sections, and mixed content. It is suitable for testing document classification, scene graph generation, and visualization strategies.",
+        "narration": "This document includes theory-heavy sections, math-heavy sections, and mixed content. It is suitable for testing document classification, scene graph generation, and visualization strategies."
+      }
+    },
+    {
+      "scene_id": 9,
+      "section": "Academic Extension: Machine Learning Theory",
+      "unit_type": "narrative",
+      "ppt_layout": "equation_focus",
+      "camera_motion": "pan_right",
+      "duration_seconds": 5,
+      "content": {
+        "text": "Machine learning is a subfield of artificial intelligence that focuses on enabling computational systems to improve their performance through experience. Unlike conventional rule-based programs, machine learning systems adaptively infer patterns from data using mathematical optimization and statistical reasoning. From a formal perspective, a system is said to learn from experience (E) with respect to a task (T) and a performance measure (P) if its performance at task T, measured by P, improves with experience E. This definition emphasizes the role of data, objective functions, and evaluation metrics. Most learning algorithms can be framed as optimization problems where a loss function is minimized over a parameter space. One of the most widely used optimization methods is gradient descent, whose update rule is given by:",
+        "narration": "Machine learning is a subfield of artificial intelligence that focuses on enabling computational systems to improve their performance through experience. Unlike conventional rule-based programs, machine learning systems adaptively infer patterns from data using mathematical optimization and statistical reasoning. From a formal perspective, a system is said to learn from experience (E) with respect to a task (T) and a performance measure (P) if its performance at task T, measured by P, improves with experience E. This definition emphasizes the role of data, objective functions, and evaluation metrics. Most learning algorithms can be framed as optimization problems where a loss function is minimized over a parameter space. One of the most widely used optimization methods is gradient descent, whose update rule is given by:"
+      }
+    },
+    {
+      "scene_id": 10,
+      "section": "Academic Extension: Machine Learning Theory",
+      "unit_type": "equation",
+      "ppt_layout": "equation_focus",
+      "camera_motion": "pan_right",
+      "duration_seconds": 8,
+      "content": {
+        "equation": "\u03b8 t+1  =  \u03b8 t   \u2212   \u03b1   \u2207 J( \u03b8 t )",
+        "narration": "Let us carefully understand this equation step by step."
+      }
+    },
+    {
+      "scene_id": 11,
+      "section": "Academic Extension: Machine Learning Theory",
+      "unit_type": "narrative",
+      "ppt_layout": "equation_focus",
+      "camera_motion": "static",
+      "duration_seconds": 5,
+      "content": {
+        "text": "Here,  \u03b8  denotes the model parameters,  \u03b1  represents the learning rate, and  \u2207 J( \u03b8 ) is the gradient of the loss function. The stability and convergence of gradient-based methods depend on the choice of learning rate and the geometry of the loss landscape.",
+        "narration": "Here,  \u03b8  denotes the model parameters,  \u03b1  represents the learning rate, and  \u2207 J( \u03b8 ) is the gradient of the loss function. The stability and convergence of gradient-based methods depend on the choice of learning rate and the geometry of the loss landscape."
+      }
+    }
+  ]
+}

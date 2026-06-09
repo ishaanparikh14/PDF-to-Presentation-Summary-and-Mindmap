@@ -1,0 +1,156 @@
+[
+  {
+    "title": "1. Introduction",
+    "content_units": [
+      {
+        "unit_type": "narrative",
+        "content": "This document is designed to test the DocuMorph system. It contains theoretical explanations, mathematical expressions, and mixed content. The goal is to evaluate document understanding, visualization planning, and intent extraction.",
+        "ppt": {
+          "include": true,
+          "text_density": "low"
+        },
+        "video": {
+          "visualization": "text_fade_in"
+        }
+      }
+    ]
+  },
+  {
+    "title": "2. Theory Section: Machine Learning",
+    "content_units": [
+      {
+        "unit_type": "narrative",
+        "content": "Machine learning is a subfield of artificial intelligence that focuses on enabling systems to learn from data. It is broadly classified into supervised learning, unsupervised learning, and reinforcement learning. Supervised learning uses labeled data to train models, while unsupervised learning discovers patterns in unlabeled data. Reinforcement learning relies on rewards and penalties.",
+        "ppt": {
+          "include": true,
+          "text_density": "low"
+        },
+        "video": {
+          "visualization": "text_fade_in"
+        }
+      }
+    ]
+  },
+  {
+    "title": "3. Math Section: Gradient Descent",
+    "content_units": [
+      {
+        "unit_type": "narrative",
+        "content": "Gradient descent is an optimization algorithm used to minimize a loss function. The update rule is given by:",
+        "ppt": {
+          "include": true,
+          "text_density": "low"
+        },
+        "video": {
+          "visualization": "text_fade_in"
+        }
+      },
+      {
+        "unit_type": "equation",
+        "content": "\u03b8  =  \u03b8   \u2212   \u03b1   \u2207 J( \u03b8 )",
+        "ppt": {
+          "include": true,
+          "style": "large_equation"
+        },
+        "video": {
+          "visualization": "stepwise_equation_reveal",
+          "pause_after_seconds": 1.2
+        }
+      },
+      {
+        "unit_type": "narrative",
+        "content": "where  \u03b8  represents the parameters,  \u03b1  is the learning rate, and  \u2207 J( \u03b8 ) is the gradient of the loss function.",
+        "ppt": {
+          "include": true,
+          "text_density": "low"
+        },
+        "video": {
+          "visualization": "text_fade_in"
+        }
+      }
+    ]
+  },
+  {
+    "title": "4. Mixed Section: Signal Analysis",
+    "content_units": [
+      {
+        "unit_type": "narrative",
+        "content": "In signal processing, signals can be represented in both time and frequency domains. The Fourier Transform allows us to convert a time-domain signal x(t) into a frequency-domain representation X(f).",
+        "ppt": {
+          "include": true,
+          "text_density": "low"
+        },
+        "video": {
+          "visualization": "text_fade_in"
+        }
+      },
+      {
+        "unit_type": "equation",
+        "content": "X(f) =  \u222b  x(t) e^( \u2212 j2 \u03c0 ft) dt",
+        "ppt": {
+          "include": true,
+          "style": "large_equation"
+        },
+        "video": {
+          "visualization": "stepwise_equation_reveal",
+          "pause_after_seconds": 1.2
+        }
+      }
+    ]
+  },
+  {
+    "title": "5. Conclusion",
+    "content_units": [
+      {
+        "unit_type": "narrative",
+        "content": "This document includes theory-heavy sections, math-heavy sections, and mixed content. It is suitable for testing document classification, scene graph generation, and visualization strategies.",
+        "ppt": {
+          "include": true,
+          "text_density": "low"
+        },
+        "video": {
+          "visualization": "text_fade_in"
+        }
+      }
+    ]
+  },
+  {
+    "title": "Academic Extension: Machine Learning Theory",
+    "content_units": [
+      {
+        "unit_type": "narrative",
+        "content": "Machine learning is a subfield of artificial intelligence that focuses on enabling computational systems to improve their performance through experience. Unlike conventional rule-based programs, machine learning systems adaptively infer patterns from data using mathematical optimization and statistical reasoning. From a formal perspective, a system is said to learn from experience (E) with respect to a task (T) and a performance measure (P) if its performance at task T, measured by P, improves with experience E. This definition emphasizes the role of data, objective functions, and evaluation metrics. Most learning algorithms can be framed as optimization problems where a loss function is minimized over a parameter space. One of the most widely used optimization methods is gradient descent, whose update rule is given by:",
+        "ppt": {
+          "include": true,
+          "text_density": "low"
+        },
+        "video": {
+          "visualization": "text_fade_in"
+        }
+      },
+      {
+        "unit_type": "equation",
+        "content": "\u03b8 t+1  =  \u03b8 t   \u2212   \u03b1   \u2207 J( \u03b8 t )",
+        "ppt": {
+          "include": true,
+          "style": "large_equation"
+        },
+        "video": {
+          "visualization": "stepwise_equation_reveal",
+          "pause_after_seconds": 1.2
+        }
+      },
+      {
+        "unit_type": "narrative",
+        "content": "Here,  \u03b8  denotes the model parameters,  \u03b1  represents the learning rate, and  \u2207 J( \u03b8 ) is the gradient of the loss function. The stability and convergence of gradient-based methods depend on the choice of learning rate and the geometry of the loss landscape.",
+        "ppt": {
+          "include": true,
+          "text_density": "low"
+        },
+        "video": {
+          "visualization": "text_fade_in"
+        }
+      }
+    ]
+  }
+]

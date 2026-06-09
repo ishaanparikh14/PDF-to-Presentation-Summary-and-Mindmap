@@ -1,0 +1,28 @@
+## Understanding
+
+- 1. Introduction:
+  - This document is designed to test the DocuMorph system
+
+- 2. Theory Section: Machine Learning:
+  - Machine learning is a subfield of artificial intelligence that focuses on enabling systems to learn from data
+
+- 4. Mixed Section: Signal Analysis:
+  - In signal processing, signals can be represented in both time and frequency domains
+    - Equation: X(f) =  ∫  x(t) e^( − j2 π ft) dt
+
+- 5. Conclusion:
+  - This document includes theory-heavy sections, math-heavy sections, and mixed content
+
+- Academic Extension: Machine Learning Theory:
+  - Machine learning is a subfield of artificial intelligence that focuses on enabling computational systems to improve their performance through experience
+    - Equation: θ t+1  =  θ t   −   α   ∇ J( θ t )
+  - Here,  θ  denotes the model parameters,  α  represents the learning rate, and  ∇ J( θ ) is the gradient of the loss function
+
+
+## Optimizing
+
+- 3. Math Section: Gradient Descent:
+  - Gradient descent is an optimization algorithm used to minimize a loss function
+    - Equation: θ  =  θ   −   α   ∇ J( θ )
+  - where  θ  represents the parameters,  α  is the learning rate, and  ∇ J( θ ) is the gradient of the loss function
+

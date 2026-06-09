@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuMorph - Transform Your Documents</title>
+    <meta name="description"
+        content="DocuMorph: Advanced PDF processing pipeline for generating presentations, summaries, and mind maps">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #ec4899;
+            --secondary-dark: #db2777;
+            --accent: #14b8a6;
+            --accent-light: #2dd4bf;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --bg-dark: #0a0f1e;
+            --bg-darker: #050a14;
+            --bg-card: rgba(30, 41, 59, 0.6);
+            --bg-card-hover: rgba(51, 65, 85, 0.8);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border: rgba(148, 163, 184, 0.2);
+            --border-light: rgba(148, 163, 184, 0.1);
+            --shadow: rgba(0, 0, 0, 0.5);
+            --glow-primary: rgba(99, 102, 241, 0.4);
+            --glow-secondary: rgba(236, 72, 153, 0.4);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-darker);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(20, 184, 166, 0.1) 0%, transparent 50%);
+            z-index: -1;
+            animation: backgroundPulse 15s ease-in-out infinite;
+        }
+
+        @keyframes backgroundPulse {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .logo-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            font-size: 4rem;
+            filter: drop-shadow(0 0 20px var(--glow-primary));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #818cf8 0%, #ec4899 50%, #14b8a6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tagline {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+
+        /* Glass Card Effect */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 32px var(--shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: var(--border-light);
+            box-shadow: 0 12px 48px var(--shadow);
+        }
+
+        /* Upload Section */
+        .upload-section {
+            padding: 3rem;
+            margin-bottom: 2.5rem;
+            animation: fadeInUp 0.8s ease-out 0.1s both;
+        }
+
+        .upload-section.has-file {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-area {
+            text-align: center;
+            cursor: pointer;
+            padding: 3rem 2rem;
+            border: 2px dashed var(--border);
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, var(--glow-primary) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            transition: all 0.5s ease;
+            opacity: 0;
+        }
+
+        .upload-area:hover::before,
+        .upload-area.dragover::before {
+            width: 400px;
+            height: 400px;
+            opacity: 0.3;
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            transform: scale(1.02);
+            border-style: solid;
+        }
+
+        .upload-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.8;
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .upload-text {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .upload-subtext {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* Enhanced Button Styles */
+        .btn {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 0.875rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.02em;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 20px var(--glow-primary), 0 0 40px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px var(--glow-primary), 0 0 60px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 20px var(--glow-secondary), 0 0 40px rgba(236, 72, 153, 0.2);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px var(--glow-secondary), 0 0 60px rgba(236, 72, 153, 0.3);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: white;
+            box-shadow: 0 4px 20px rgba(20, 184, 166, 0.4);
+        }
+
+        .btn-accent:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(20, 184, 166, 0.6);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-icon {
+            font-size: 1.25rem;
+        }
+
+        /* File Info Card */
+        .file-info {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%);
+            border: 1px solid var(--primary);
+            border-radius: 1rem;
+            padding: 1.5rem 2rem;
+            margin: 2rem 0 0 0;
+            display: none;
+            align-items: center;
+            gap: 1.5rem;
+            animation: slideInUp 0.4s ease-out;
+        }
+
+        .file-info.show {
+            display: flex;
+        }
+
+        .file-info-icon {
+            font-size: 3rem;
+            filter: drop-shadow(0 0 10px var(--glow-primary));
+        }
+
+        .file-info-text {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.125rem;
+        }
+
+        .file-size {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .file-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Processing Section */
+        .processing-section {
+            padding: 3rem;
+            margin-bottom: 2.5rem;
+            display: none;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .processing-section.show {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--text-primary);
+        }
+
+        .section-icon {
+            font-size: 2.5rem;
+            filter: drop-shadow(0 0 15px var(--glow-primary));
+        }
+
+        .progress-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Processing Steps Grid */
+        .processing-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .step-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .step-card.active::before {
+            transform: scaleX(1);
+        }
+
+        .step-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px var(--shadow);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 1rem;
+            font-weight: 800;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 15px var(--glow-primary);
+        }
+
+        .step-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .step-description {
+            font-size: 0.9375rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+        }
+
+        .step-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.8125rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-pending {
+            background: rgba(148, 163, 184, 0.15);
+            color: var(--text-muted);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+
+        .status-processing {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            animation: statusPulse 2s infinite;
+        }
+
+        .status-complete {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        @keyframes statusPulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.8;
+                transform: scale(1.05);
+            }
+        }
+
+        /* Outputs Section */
+        .outputs-section {
+            padding: 3rem;
+            display: none;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+
+        .outputs-section.show {
+            display: block;
+        }
+
+        .outputs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .output-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 1.25rem;
+            padding: 2.5rem;
+            border: 1px solid var(--border);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .output-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .output-card:hover::after {
+            opacity: 1;
+        }
+
+        .output-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 16px 48px var(--shadow);
+        }
+
+        .output-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            filter: drop-shadow(0 0 20px var(--glow-primary));
+            position: relative;
+            z-index: 1;
+        }
+
+        .output-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+            position: relative;
+            z-index: 1;
+        }
+
+        .output-description {
+            font-size: 0.9375rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .output-card .btn {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+        }
+
+        /* Alert Styles */
+        .alert {
+            padding: 1.25rem 1.75rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            display: none;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInDown 0.4s ease-out;
+            backdrop-filter: blur(10px);
+            font-weight: 500;
+        }
+
+        .alert.show {
+            display: flex;
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: var(--success);
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: var(--error);
+        }
+
+        .alert-info {
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            color: var(--primary-light);
+        }
+
+        .alert-close {
+            margin-left: auto;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+            font-size: 1.25rem;
+        }
+
+        .alert-close:hover {
+            opacity: 1;
+        }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.2);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .outputs-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .subtitle {
+                font-size: 1.125rem;
+            }
+
+            .upload-section,
+            .processing-section,
+            .outputs-section {
+                padding: 2rem 1.5rem;
+            }
+
+            .processing-steps,
+            .outputs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .file-info {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .logo {
+                font-size: 3rem;
+            }
+
+            .upload-icon {
+                font-size: 4rem;
+            }
+
+            .upload-text {
+                font-size: 1.25rem;
+            }
+        }
+
+        /* Progress Modal */
+        .progress-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 10, 20, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .progress-modal.show {
+            display: flex;
+        }
+
+        .progress-content {
+            background: var(--bg-card);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            max-width: 700px;
+            width: 90%;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            animation: scaleIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .progress-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .progress-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .progress-bar-container {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 1rem;
+            height: 1.5rem;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 1rem;
+            transition: width 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg,
+                    transparent 0%,
+                    rgba(255, 255, 255, 0.3) 50%,
+                    transparent 100%);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .progress-percentage {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            font-family: 'Space Grotesk', sans-serif;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .progress-message {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+            margin-bottom: 2rem;
+            min-height: 1.5rem;
+        }
+
+        .progress-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .progress-step.complete {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .progress-step-icon {
+            font-size: 1.5rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 0.5rem;
+        }
+
+        .progress-step.active .progress-step-icon {
+            background: var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        .progress-step.complete .progress-step-icon {
+            background: var(--success);
+        }
+
+        .progress-step-text {
+            flex: 1;
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+        }
+
+        .progress-step.active .progress-step-text {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .slides-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .slide-preview {
+            aspect-ratio: 16/9;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+            animation: slideInUp 0.3s ease-out;
+        }
+
+        .slide-preview:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .slide-preview.generating {
+            border-color: var(--warning);
+            animation: pulse 2s infinite;
+        }
+
+
+        .slide-preview.complete {
+            border-color: var(--success);
+        }
+
+        /* Success Modal */
+        .success-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 10, 20, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .success-modal.show {
+            display: flex;
+        }
+
+        .success-content {
+            background: var(--bg-card);
+            border-radius: 2rem;
+            padding: 4rem 3rem;
+            max-width: 600px;
+            width: 90%;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            animation: scaleIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 6rem;
+            margin-bottom: 2rem;
+            animation: celebrate 0.6s ease-out;
+        }
+
+        @keyframes celebrate {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+
+            50% {
+                transform: scale(1.2) rotate(180deg);
+            }
+
+            100% {
+                transform: scale(1) rotate(360deg);
+                opacity: 1;
+            }
+        }
+
+        .success-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--success) 0%, var(--accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .success-message {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .success-close-btn {
+            padding: 1rem 3rem;
+            background: linear-gradient(135deg, var(--success) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            border-radius: 1rem;
+            font-size: 1.125rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .success-close-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.6);
+        }
+
+        /* Two Column Layout */
+        .two-column-layout {
+            display: none;
+            /* Hidden by default */
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+            margin-bottom: 2.5rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .two-column-layout.show {
+            display: grid;
+            /* Show after upload */
+        }
+
+        @media (max-width: 1024px) {
+            .two-column-layout.show {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .column-left,
+        .column-right {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        /* Full-screen upload section (before file upload) */
+        .upload-section.full-screen {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <span class="logo">📄</span>
+            </div>
+            <h1>DocuMorph</h1>
+            <p class="subtitle">Transform Your Documents with AI-Powered Processing</p>
+            <p class="tagline">Professional • Fast • Intelligent</p>
+        </header>
+
+        <!-- Alert Messages -->
+        <div id="alertSuccess" class="alert alert-success">
+            <span class="alert-icon">✓</span>
+            <span id="successMessage"></span>
+            <span class="alert-close" onclick="hideAlert('alertSuccess')">×</span>
+        </div>
+
+        <div id="alertError" class="alert alert-error">
+            <span class="alert-icon">✗</span>
+            <span id="errorMessage"></span>
+            <span class="alert-close" onclick="hideAlert('alertError')">×</span>
+        </div>
+
+        <div id="alertInfo" class="alert alert-info">
+            <span class="alert-icon">ℹ</span>
+            <span id="infoMessage"></span>
+            <span class="alert-close" onclick="hideAlert('alertInfo')">×</span>
+        </div>
+
+        <!-- Full-Screen Upload Section (Initial State) -->
+        <section class="upload-section glass-card full-screen" id="initialUploadSection">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📤</div>
+                <p class="upload-text">Drag & drop your PDF here</p>
+                <p class="upload-subtext">or click the button below to browse</p>
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                    <span class="btn-icon">📁</span>
+                    <span>Choose PDF File</span>
+                </button>
+                <input type="file" id="fileInput" class="file-input" accept=".pdf">
+            </div>
+
+            <div class="file-info" id="fileInfo">
+                <div class="file-info-icon">📄</div>
+                <div class="file-info-text">
+                    <div class="file-name" id="fileName"></div>
+                    <div class="file-size">
+                        <span id="fileSize"></span>
+                        <span class="file-badge">PDF</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="uploadBtn" onclick="uploadAndProcess()"
+                style="display: none; width: 100%; margin-top: 1rem;">
+                <span class="btn-icon">🚀</span>
+                <span id="uploadBtnText">Upload & Process</span>
+                <span class="spinner" id="uploadSpinner" style="display: none;"></span>
+            </button>
+        </section>
+
+        <!-- Two Column Layout: Upload Left, Steps Right (Hidden Initially) -->
+        <div class="two-column-layout" id="twoColumnLayout">
+            <!-- Left Column: File Info & Process Button -->
+            <div class="column-left">
+                <section class="upload-section glass-card" id="uploadSectionCompact">
+                    <div class="file-info show" id="fileInfoCompact">
+                        <div class="file-info-icon">📄</div>
+                        <div class="file-info-text">
+                            <div class="file-name" id="fileNameCompact"></div>
+                            <div class="file-size">
+                                <span id="fileSizeCompact"></span>
+                                <span class="file-badge">PDF</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-accent" id="processBtn" onclick="processDocument()"
+                        style="width: 100%; margin-top: 1rem;">
+                        <span class="btn-icon">⚡</span>
+                        <span>Process PDF</span>
+                    </button>
+                </section>
+            </div>
+
+            <!-- Right Column: Processing Steps -->
+            <div class="column-right">
+                <section class="processing-section glass-card" id="processingSection">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <span class="section-icon">⚙️</span>
+                            Processing Pipeline
+                        </h2>
+                        <div class="progress-indicator" id="progressIndicator" style="display: none;">
+                            <span class="progress-dot"></span>
+                            <span id="progressText">Processing...</span>
+                        </div>
+                    </div>
+
+                    <div class="processing-steps">
+                        <div class="step-card" id="stepCard1">
+                            <div class="step-header">
+                                <div class="step-number">1</div>
+                                <div class="step-title">Document Intent</div>
+                            </div>
+                            <div class="step-description">Analyzing document structure, extracting key information, and
+                                understanding content hierarchy</div>
+                            <span class="step-status status-pending" id="step1Status">
+                                <span>⏳</span>
+                                <span>Pending</span>
+                            </span>
+                        </div>
+
+                        <div class="step-card" id="stepCard2">
+                            <div class="step-header">
+                                <div class="step-number">2</div>
+                                <div class="step-title">Scene Graph</div>
+                            </div>
+                            <div class="step-description">Building semantic relationships, creating content graph, and
+                                preparing
+                                for output generation</div>
+                            <span class="step-status status-pending" id="step2Status">
+                                <span>⏳</span>
+                                <span>Pending</span>
+                            </span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Outputs Section (Full Width Below) -->
+        <section class="outputs-section glass-card" id="outputsSection">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="section-icon">🎯</span>
+                    Generate Outputs
+                </h2>
+            </div>
+
+            <div class="outputs-grid">
+                <div class="output-card">
+                    <div class="output-icon">🎬</div>
+                    <div class="output-title">Presentation</div>
+                    <div class="output-description">Professional slides with images, formatted content, and beautiful
+                        design
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <button class="btn btn-secondary" id="htmlDeckBtn" onclick="generateOutput('html-deck')">
+                            <span id="htmlDeckBtnText">Generate HTML Deck</span>
+                            <span class="spinner" id="htmlDeckSpinner" style="display: none;"></span>
+                        </button>
+                        <button class="btn btn-secondary" id="pptBtn" onclick="generateOutput('ppt')"
+                            style="display: none;">
+                            <span id="pptBtnText">Download PowerPoint</span>
+                            <span class="spinner" id="pptSpinner" style="display: none;"></span>
+                        </button>
+                        <button class="btn btn-accent" id="editHtmlDeckBtn" onclick="openHtmlDeckEditor()"
+                            style="display: none;">
+                            <span>Edit HTML Deck</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="output-card">
+                    <div class="output-icon">📝</div>
+                    <div class="output-title">Text Summary</div>
+                    <div class="output-description">Concise summary highlighting key points, insights, and takeaways
+                    </div>
+                    <button class="btn btn-secondary" id="summaryBtn" onclick="generateOutput('summary')">
+                        <span id="summaryBtnText">Generate Summary</span>
+                        <span class="spinner" id="summarySpinner" style="display: none;"></span>
+                    </button>
+                </div>
+
+                <div class="output-card">
+                    <div class="output-icon">🗺️</div>
+                    <div class="output-title">Mind Map</div>
+                    <div class="output-description">Visual representation of concepts, relationships, and hierarchies
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <button class="btn btn-secondary" id="mindmapBtn" onclick="generateOutput('mindmap')">
+                            <span id="mindmapBtnText">Generate Mind Map</span>
+                            <span class="spinner" id="mindmapSpinner" style="display: none;"></span>
+                        </button>
+                        <button class="btn btn-accent" id="mindmapV2Btn" onclick="openMindmapV2()"
+                            style="display: none;">
+                            <span>Edit Mindmap</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+    </div>
+    </section>
+    </div>
+
+    <!-- Progress Modal -->
+    <div class="progress-modal" id="progressModal">
+        <div class="progress-content">
+            <div class="progress-header">
+                <h2 class="progress-title">🎨 Generating PowerPoint</h2>
+                <p class="progress-subtitle">Please wait while we create your presentation...</p>
+            </div>
+
+            <div class="progress-percentage" id="progressPercentage">0%</div>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+
+            <div class="progress-message" id="progressMessage">Initializing...</div>
+
+            <div class="progress-steps">
+                <div class="progress-step" id="stepInit">
+                    <div class="progress-step-icon">🚀</div>
+                    <div class="progress-step-text">Initialization</div>
+                </div>
+                <div class="progress-step" id="stepHtml">
+                    <div class="progress-step-icon">📄</div>
+                    <div class="progress-step-text">Generating HTML Slides</div>
+                </div>
+                <div class="progress-step" id="stepSlides">
+                    <div class="progress-step-icon">🖼️</div>
+                    <div class="progress-step-text">Processing Slides & Images</div>
+                </div>
+                <div class="progress-step" id="stepConvert">
+                    <div class="progress-step-icon">📊</div>
+                    <div class="progress-step-text">Finalizing Output</div>
+                </div>
+            </div>
+
+            <div class="slides-preview" id="slidesPreview"></div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="success-modal" id="successModal">
+        <div class="success-content">
+            <div class="success-icon">🎉</div>
+            <h2 class="success-title" id="successTitle">Generated Successfully!</h2>
+            <p class="success-message">Thank you for using DocuMorph! Your file is ready to download.</p>
+            <button class="success-close-btn" onclick="closeSuccessModal()">Awesome!</button>
+        </div>
+    </div>
+
+    <!-- HTML Deck Instructions Modal -->
+    <div class="success-modal" id="instructionsModal">
+        <div class="success-content">
+            <div class="success-icon">📝</div>
+            <h2 class="success-title">HTML Deck Generated!</h2>
+            <div style="text-align: left; margin: 1.5rem 0; line-height: 1.8;">
+                <p style="margin-bottom: 1rem; font-weight: 600; color: var(--primary-light);">How to create a PDF from
+                    your HTML Deck:</p>
+                <ol style="padding-left: 1.5rem; margin-bottom: 1rem;">
+                    <li style="margin-bottom: 0.5rem;">Open the downloaded HTML file in your browser</li>
+                    <li style="margin-bottom: 0.5rem;">Press <strong>Ctrl+P</strong> (Windows) or <strong>Cmd+P</strong>
+                        (Mac)</li>
+                    <li style="margin-bottom: 0.5rem;">Select <strong>"Save as PDF"</strong> as the destination</li>
+                    <li style="margin-bottom: 0.5rem;">Click <strong>Save</strong> to create your PDF presentation</li>
+                </ol>
+                <p
+                    style="margin-top: 1rem; padding: 1rem; background: rgba(99, 102, 241, 0.1); border-radius: 0.5rem; border-left: 3px solid var(--primary);">
+                    ✏️ <strong>Tip:</strong> Click <strong>"Edit HTML Deck"</strong> to customize content before
+                    printing!
+                </p>
+            </div>
+            <button class="success-close-btn" onclick="closeInstructionsModal()">Got it!</button>
+        </div>
+    </div>
+
+    <script>
+        let uploadedFile = null;
+        let processingInProgress = false;
+
+        // File input change handler
+        document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+
+        // Drag and drop handlers
+        const uploadArea = document.getElementById('uploadArea');
+        const uploadSection = document.getElementById('uploadSection');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        function handleFile(file) {
+            if (file.type !== 'application/pdf') {
+                showAlert('error', 'Please select a PDF file. Only PDF files are supported.');
+                return;
+            }
+
+            if (file.size > 50 * 1024 * 1024) {
+                showAlert('error', 'File size must be less than 50MB. Please choose a smaller file.');
+                return;
+            }
+
+            uploadedFile = file;
+
+            // Display file info
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('fileInfo').classList.add('show');
+
+            // Show upload button
+            document.getElementById('uploadBtn').style.display = 'block';
+        }
+
+        // Upload button click handler
+        function uploadAndProcess() {
+            if (!uploadedFile) {
+                showAlert('error', 'Please select a file first.');
+                return;
+            }
+            uploadFile(uploadedFile);
+        }
+
+        async function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const uploadBtn = document.getElementById('uploadBtn');
+            const uploadBtnText = document.getElementById('uploadBtnText');
+            const uploadSpinner = document.getElementById('uploadSpinner');
+
+            try {
+                // Show loading state
+                uploadBtn.disabled = true;
+                uploadBtnText.textContent = 'Uploading...';
+                uploadSpinner.style.display = 'inline-block';
+
+                showAlert('info', 'Uploading file... Please wait.');
+
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Hide initial full-screen upload section
+                    document.getElementById('initialUploadSection').style.display = 'none';
+
+                    // Show two-column layout
+                    document.getElementById('twoColumnLayout').classList.add('show');
+
+                    // Copy file info to compact section
+                    document.getElementById('fileNameCompact').textContent = document.getElementById('fileName').textContent;
+                    document.getElementById('fileSizeCompact').textContent = document.getElementById('fileSize').textContent;
+
+                    document.getElementById('processingSection').classList.add('show');
+
+                    // Automatically start processing
+                    setTimeout(() => {
+                        processDocument();
+                    }, 500);
+                } else {
+                    showAlert('error', data.error || 'Upload failed. Please try again.');
+                    resetUpload();
+                }
+            } catch (error) {
+                showAlert('error', 'Upload failed: ' + error.message);
+                resetUpload();
+            } finally {
+                // Reset button state
+                uploadBtn.disabled = false;
+                uploadBtnText.textContent = 'Upload & Process';
+                uploadSpinner.style.display = 'none';
+            }
+        }
+
+        async function processDocument() {
+            if (processingInProgress) {
+                showAlert('info', 'Processing is already in progress. Please wait.');
+                return;
+            }
+
+            processingInProgress = true;
+            const processBtn = document.getElementById('processBtn');
+            processBtn.disabled = true;
+            processBtn.innerHTML = '<span class="spinner"></span> <span>Processing...</span>';
+
+            // Show progress indicator
+            document.getElementById('progressIndicator').style.display = 'flex';
+            document.getElementById('progressText').textContent = 'Step 1: Analyzing document...';
+
+            // Update step 1 status
+            updateStepStatus(1, 'processing');
+
+            try {
+                showAlert('info', 'Processing document... This may take a few minutes depending on file size.');
+
+                // Step 1: Document Intent
+                const response = await fetch('/api/process', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    updateStepStatus(1, 'error');
+                    updateStepStatus(2, 'pending');
+                    document.getElementById('progressIndicator').style.display = 'none';
+                    showAlert('error', data.error || 'Step 1 (Document Intent) failed. Please try again.');
+                    return;
+                }
+
+                // Step 1 succeeded
+                updateStepStatus(1, 'complete');
+
+                // Step 2: Scene Graph
+                document.getElementById('progressText').textContent = 'Step 2: Building scene graph...';
+                updateStepStatus(2, 'processing');
+
+                const response2 = await fetch('/api/scene-graph', {
+                    method: 'POST'
+                });
+
+                const data2 = await response2.json();
+
+                if (!response2.ok) {
+                    updateStepStatus(2, 'error');
+                    document.getElementById('progressIndicator').style.display = 'none';
+                    showAlert('error', data2.error || 'Step 2 (Scene Graph) failed. Please try again.');
+                    return;
+                }
+
+                // Step 2 succeeded
+                updateStepStatus(2, 'complete');
+
+                // Hide progress indicator
+                setTimeout(() => {
+                    document.getElementById('progressIndicator').style.display = 'none';
+                }, 1000);
+
+                showAlert('success', 'Processing complete! You can now generate outputs from your document.');
+                document.getElementById('outputsSection').classList.add('show');
+
+                // Auto-scroll to outputs section
+                setTimeout(() => {
+                    scrollToOutputs();
+                }, 1500);
+            } catch (error) {
+                updateStepStatus(1, 'error');
+                updateStepStatus(2, 'pending');
+                document.getElementById('progressIndicator').style.display = 'none';
+                showAlert('error', 'Processing failed: ' + error.message);
+            } finally {
+                processingInProgress = false;
+                processBtn.disabled = false;
+                processBtn.innerHTML = '<span class="btn-icon">⚡</span> <span>Process PDF</span>';
+            }
+        }
+
+        function updateStepStatus(stepNum, status) {
+            const statusElement = document.getElementById(`step${stepNum}Status`);
+            const cardElement = document.getElementById(`stepCard${stepNum}`);
+
+            // Remove all status classes
+            statusElement.className = 'step-status';
+
+            // Update status
+            if (status === 'processing') {
+                statusElement.classList.add('status-processing');
+                statusElement.innerHTML = '<span>⏳</span> <span>Processing</span>';
+                cardElement.classList.add('active');
+            } else if (status === 'complete') {
+                statusElement.classList.add('status-complete');
+                statusElement.innerHTML = '<span>✓</span> <span>Complete</span>';
+                cardElement.classList.add('active');
+            } else if (status === 'error') {
+                statusElement.classList.add('status-error');
+                statusElement.innerHTML = '<span>✗</span> <span>Error</span>';
+                cardElement.classList.remove('active');
+            } else {
+                statusElement.classList.add('status-pending');
+                statusElement.innerHTML = '<span>⏳</span> <span>Pending</span>';
+                cardElement.classList.remove('active');
+            }
+        }
+
+        let progressInterval = null;
+
+        async function generateOutput(type) {
+            // Convert type to camelCase for button IDs (html-deck -> htmlDeck)
+            const btnIdType = type.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+            const btnId = btnIdType + 'Btn';
+            const textId = btnIdType + 'BtnText';
+            const spinnerId = btnIdType + 'Spinner';
+
+            const btn = document.getElementById(btnId);
+            const btnText = document.getElementById(textId);
+            const spinner = document.getElementById(spinnerId);
+
+            // Display name for alerts
+            const displayName = type === 'html-deck' ? 'HTML Deck' :
+                type === 'ppt' ? 'PowerPoint' :
+                    type === 'summary' ? 'Summary' :
+                        type === 'mindmap' ? 'Mind Map' :
+                            type === 'mindmap-v4' ? 'Mind Map V4' : type.toUpperCase();
+
+            btn.disabled = true;
+            spinner.style.display = 'inline-block';
+            btnText.textContent = 'Generating...';
+
+            // Show progress modal for PPT and HTML deck generation
+            if (type === 'ppt' || type === 'html-deck') {
+                showProgressModal(displayName);
+                startProgressPolling();
+            }
+
+            try {
+                if (type !== 'ppt' && type !== 'html-deck') {
+                    showAlert('info', `Generating ${displayName}... This may take a few minutes.`);
+                }
+
+                const response = await fetch(`/api/generate/${type}`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (type === 'ppt' || type === 'html-deck') {
+                        // Wait a bit for final progress update
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        hideProgressModal();
+                    }
+
+                    // Show success modal
+                    showSuccessModal(type);
+
+                    // If mindmap, show the Edit Mindmap button
+                    if (type === 'mindmap') {
+                        document.getElementById('mindmapV2Btn').style.display = 'block';
+                    }
+
+                    // If html-deck, show the Edit HTML Deck and PowerPoint buttons
+                    if (type === 'html-deck') {
+                        document.getElementById('editHtmlDeckBtn').style.display = 'block';
+                        document.getElementById('pptBtn').style.display = 'block';
+
+                        // Show instructions popup
+                        showHtmlDeckInstructions();
+                    }
+
+                    // Download the file
+                    setTimeout(() => {
+                        window.location.href = `/api/download/${type}`;
+                    }, 500);
+
+                    btnText.textContent = 'Download ' + displayName;
+                    btn.onclick = () => window.location.href = `/api/download/${type}`;
+                } else {
+                    if (type === 'ppt' || type === 'html-deck') {
+                        hideProgressModal();
+                    }
+                    showAlert('error', data.error || `${displayName} generation failed. Please try again.`);
+                    btnText.textContent = 'Generate ' + displayName;
+                }
+            } catch (error) {
+                if (type === 'ppt' || type === 'html-deck') {
+                    hideProgressModal();
+                }
+                showAlert('error', `Generation failed: ${error.message}`);
+                btnText.textContent = 'Generate ' + displayName;
+            } finally {
+                btn.disabled = false;
+                spinner.style.display = 'none';
+            }
+        }
+
+        function showProgressModal(outputType = 'PowerPoint') {
+            // Update modal title based on output type
+            const modalTitle = document.querySelector('.progress-title');
+            const modalSubtitle = document.querySelector('.progress-subtitle');
+
+            if (outputType === 'HTML Deck') {
+                modalTitle.textContent = '🎨 Generating HTML Deck';
+                modalSubtitle.textContent = 'Please wait while we create your interactive presentation...';
+            } else {
+                modalTitle.textContent = '🎨 Generating PowerPoint';
+                modalSubtitle.textContent = 'Please wait while we create your presentation...';
+            }
+
+            document.getElementById('progressModal').classList.add('show');
+            // Reset progress
+            updateProgressUI(0, 'initialization', `Starting ${outputType} generation...`);
+        }
+
+        function hideProgressModal() {
+            stopProgressPolling();
+            document.getElementById('progressModal').classList.remove('show');
+        }
+
+        function startProgressPolling() {
+            // Poll every 500ms
+            progressInterval = setInterval(async () => {
+                try {
+                    const response = await fetch('/api/progress');
+                    const data = await response.json();
+
+                    updateProgressUI(data.progress, data.current_step, data.message, data.slides);
+
+                    // Stop polling if complete or error
+                    if (data.status === 'complete' || data.status === 'error') {
+                        stopProgressPolling();
+                    }
+                } catch (error) {
+                    console.error('Progress polling error:', error);
+                }
+            }, 500);
+        }
+
+        function stopProgressPolling() {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+                progressInterval = null;
+            }
+        }
+
+        function updateProgressUI(progress, step, message, slides = []) {
+            // Update percentage and progress bar
+            document.getElementById('progressPercentage').textContent = `${progress}%`;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            document.getElementById('progressMessage').textContent = message;
+
+            // Update step indicators
+            const stepMapping = {
+                'initialization': 'stepInit',
+                'html_generation': 'stepHtml',
+                'slide_analysis': 'stepSlides',
+                'slide_generation': 'stepSlides',
+                'pptx_conversion': 'stepConvert',
+                'finalizing': 'stepConvert',
+                'complete': 'stepConvert'
+            };
+
+            // Reset all steps
+            document.querySelectorAll('.progress-step').forEach(el => {
+                el.classList.remove('active', 'complete');
+            });
+
+            // Mark current and completed steps
+            const currentStepId = stepMapping[step];
+            if (currentStepId) {
+                const currentStepEl = document.getElementById(currentStepId);
+                if (currentStepEl) {
+                    currentStepEl.classList.add('active');
+
+                    // Mark previous steps as complete
+                    const allSteps = ['stepInit', 'stepHtml', 'stepSlides', 'stepConvert'];
+                    const currentIndex = allSteps.indexOf(currentStepId);
+                    for (let i = 0; i < currentIndex; i++) {
+                        document.getElementById(allSteps[i]).classList.add('complete');
+                    }
+                }
+            }
+
+            // Update slides preview
+            if (slides && slides.length > 0) {
+                const slidesPreview = document.getElementById('slidesPreview');
+                slidesPreview.innerHTML = '';
+                slides.forEach((slide, index) => {
+                    const slideEl = document.createElement('div');
+                    slideEl.className = 'slide-preview complete';
+                    slideEl.textContent = `${index + 1}`;
+                    slideEl.title = slide.title || `Slide ${index + 1}`;
+                    slidesPreview.appendChild(slideEl);
+                });
+            }
+        }
+
+
+        function showAlert(type, message) {
+            // Hide all alerts
+            hideAlert('alertSuccess');
+            hideAlert('alertError');
+            hideAlert('alertInfo');
+
+            // Show the appropriate alert
+            if (type === 'success') {
+                document.getElementById('successMessage').textContent = message;
+                document.getElementById('alertSuccess').classList.add('show');
+            } else if (type === 'error') {
+                document.getElementById('errorMessage').textContent = message;
+                document.getElementById('alertError').classList.add('show');
+            } else if (type === 'info') {
+                document.getElementById('infoMessage').textContent = message;
+                document.getElementById('alertInfo').classList.add('show');
+            }
+
+            // Auto-hide after 8 seconds
+            setTimeout(() => {
+                hideAlert('alertSuccess');
+                hideAlert('alertError');
+                hideAlert('alertInfo');
+            }, 8000);
+        }
+
+        function hideAlert(alertId) {
+            document.getElementById(alertId).classList.remove('show');
+        }
+
+        function resetUpload() {
+            uploadedFile = null;
+            document.getElementById('fileInfo').classList.remove('show');
+            uploadSection.classList.remove('has-file');
+            document.getElementById('fileInput').value = '';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // Success Modal Functions
+        function showSuccessModal(outputType) {
+            const modal = document.getElementById('successModal');
+            const title = document.getElementById('successTitle');
+
+            // Set title based on output type
+            const titles = {
+                'ppt': '📊 PowerPoint Generated!',
+                'html-deck': '🎨 HTML Deck Generated!',
+                'summary': '📝 Summary Generated!',
+                'mindmap': '🗺️ Mind Map Generated!',
+                'mindmap-v4': '🎨 Mind Map V4 Generated!'
+            };
+
+            title.textContent = titles[outputType] || 'Generated Successfully!';
+            modal.classList.add('show');
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.remove('show');
+        }
+
+        // Auto-scroll to outputs section
+        function scrollToOutputs() {
+            const outputsSection = document.getElementById('outputsSection');
+            if (outputsSection) {
+                outputsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function openMindmapV2() {
+            window.open('/app/mindmap-v2', '_blank');
+        }
+
+        function openHtmlDeckEditor() {
+            window.open('/app/edit-html-deck', '_blank');
+        }
+
+        function showHtmlDeckInstructions() {
+            document.getElementById('instructionsModal').classList.add('show');
+        }
+
+        function closeInstructionsModal() {
+            document.getElementById('instructionsModal').classList.remove('show');
+        }
+    </script>
+</body>
+
+</html>

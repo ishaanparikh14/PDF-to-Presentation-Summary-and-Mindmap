@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Mindmap - Interactive</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Grotesk:wght@700&display=swap"
+        rel="stylesheet">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #050a14;
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --accent: #14b8a6;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(148, 163, 184, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #canvas {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        #canvas:active {
+            cursor: grabbing;
+        }
+
+        .node circle {
+            fill: #1e293b;
+            stroke-width: 2px;
+            filter: drop-shadow(0 0 8px currentColor);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .node text {
+            font-size: 12px;
+            font-weight: 500;
+            fill: var(--text);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+            cursor: pointer;
+        }
+
+        .node:hover circle {
+            stroke-width: 4px;
+        }
+
+        .link {
+            fill: none;
+            stroke-opacity: 0.4;
+            stroke-width: 2px;
+        }
+
+        .btn-export {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            z-index: 100;
+            transition: filter 0.2s;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-export:hover {
+            filter: brightness(1.2);
+        }
+
+        #loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #FFF;
+            border-bottom-color: var(--primary);
+            border-radius: 50%;
+            display: inline-block;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Edit Modal */
+        .edit-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--primary);
+            padding: 2rem;
+            border-radius: 1rem;
+            z-index: 200;
+            display: none;
+            min-width: 400px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .edit-modal.show {
+            display: block;
+        }
+
+        .edit-modal h3 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .edit-modal input {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .edit-modal-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .edit-modal button {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-save {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: rgba(148, 163, 184, 0.2);
+            color: white;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--primary);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 1000;
+        }
+    </style>
+</head>
+
+<body>
+    <button class="btn-export" onclick="exportPNG()">📥 Export PNG</button>
+
+    <div id="loading">✨ Loading mindmap...</div>
+    <svg id="canvas"></svg>
+
+    <div id="edit-modal" class="edit-modal">
+        <h3>Edit Node</h3>
+        <input type="text" id="edit-input" placeholder="Enter new text...">
+        <div class="edit-modal-buttons">
+            <button class="btn-save" onclick="saveEdit()">Save</button>
+            <button class="btn-cancel" onclick="cancelEdit()">Cancel</button>
+        </div>
+    </div>
+
+    <div id="tooltip" class="tooltip"></div>
+
+    <script>
+        const svg = d3.select("#canvas");
+        const tooltip = d3.select("#tooltip");
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let currentData, simulation, nodeElements, linkElements, editingNode;
+
+        svg.attr("width", width).attr("height", height);
+
+        async function init() {
+            try {
+                const response = await fetch('/api/data/mindmap');
+                const data = await response.json();
+                currentData = data;
+                document.getElementById('loading').style.display = 'none';
+                render(data);
+            } catch (err) {
+                document.getElementById('loading').innerHTML = "No data found. Generate mindmap first!";
+            }
+        }
+
+        function render(data) {
+            svg.selectAll("*").remove();
+            const g = svg.append("g");
+
+            const zoom = d3.zoom()
+                .scaleExtent([0.1, 5])
+                .on("zoom", (e) => g.attr("transform", e.transform));
+
+            svg.call(zoom);
+            svg.call(zoom.transform, d3.zoomIdentity.translate(width / 2, height / 2).scale(0.8));
+
+            const nodes = [];
+            const links = [];
+
+            function processNode(node, parent = null, depth = 0, path = []) {
+                const id = nodes.length;
+                const name = node.root || node.topic || "Concept";
+
+                const newNode = {
+                    id,
+                    name,
+                    depth,
+                    path: [...path],
+                    color: depth === 0 ? "#6366f1" : (depth === 1 ? "#ec4899" : "#14b8a6"),
+                    originalNode: node
+                };
+                nodes.push(newNode);
+
+                if (parent !== null) {
+                    links.push({ source: parent.id, target: id });
+                }
+
+                if (node.children) {
+                    node.children.forEach((child, idx) => processNode(child, newNode, depth + 1, [...path, idx]));
+                }
+            }
+
+            processNode(data);
+
+            simulation = d3.forceSimulation(nodes)
+                .force("link", d3.forceLink(links).id(d => d.id).distance(100))
+                .force("charge", d3.forceManyBody().strength(-800))
+                .force("center", d3.forceCenter(width / 2, height / 2))
+                .force("x", d3.forceX(width / 2).strength(0.1))
+                .force("y", d3.forceY(height / 2).strength(0.1));
+
+            linkElements = g.append("g")
+                .selectAll("line")
+                .data(links)
+                .enter().append("line")
+                .attr("class", "link")
+                .attr("stroke", d => nodes[d.target.index || d.target].color);
+
+            nodeElements = g.append("g")
+                .selectAll(".node")
+                .data(nodes)
+                .enter().append("g")
+                .attr("class", "node")
+                .call(d3.drag()
+                    .on("start", dragstarted)
+                    .on("drag", dragged)
+                    .on("end", dragended));
+
+            nodeElements.append("circle")
+                .attr("r", d => 30 / (d.depth + 1) + 5)
+                .attr("stroke", d => d.color)
+                .style("color", d => d.color)
+                .on("click", (e, d) => {
+                    e.stopPropagation();
+                    openEditModal(d);
+                });
+
+            nodeElements.append("text")
+                .attr("dy", d => 30 / (d.depth + 1) + 15)
+                .attr("text-anchor", "middle")
+                .text(d => d.name)
+                .on("click", (e, d) => {
+                    e.stopPropagation();
+                    openEditModal(d);
+                });
+
+            nodeElements.on("mouseover", (e, d) => {
+                tooltip.style("opacity", 1)
+                    .html(`<strong>${d.name}</strong><br>Click to edit`)
+                    .style("left", (e.pageX + 10) + "px")
+                    .style("top", (e.pageY + 10) + "px");
+            })
+                .on("mouseout", () => tooltip.style("opacity", 0));
+
+            simulation.on("tick", () => {
+                linkElements
+                    .attr("x1", d => d.source.x)
+                    .attr("y1", d => d.source.y)
+                    .attr("x2", d => d.target.x)
+                    .attr("y2", d => d.target.y);
+
+                nodeElements.attr("transform", d => `translate(${d.x},${d.y})`);
+            });
+
+            function dragstarted(event, d) {
+                if (!event.active) simulation.alphaTarget(0.3).restart();
+                d.fx = d.x;
+                d.fy = d.y;
+            }
+
+            function dragged(event, d) {
+                d.fx = event.x;
+                d.fy = event.y;
+            }
+
+            function dragended(event, d) {
+                if (!event.active) simulation.alphaTarget(0);
+                d.fx = null;
+                d.fy = null;
+            }
+        }
+
+        function openEditModal(node) {
+            editingNode = node;
+            document.getElementById('edit-input').value = node.name;
+            document.getElementById('edit-modal').classList.add('show');
+            document.getElementById('edit-input').focus();
+            document.getElementById('edit-input').select();
+        }
+
+        function saveEdit() {
+            const newText = document.getElementById('edit-input').value.trim();
+            if (newText && editingNode) {
+                // Update the node name
+                editingNode.name = newText;
+
+                // Update in original data structure
+                if (editingNode.depth === 0) {
+                    currentData.root = newText;
+                } else {
+                    editingNode.originalNode.topic = newText;
+                }
+
+                // Update the text in the visualization
+                nodeElements.selectAll("text")
+                    .filter(d => d.id === editingNode.id)
+                    .text(newText);
+            }
+            cancelEdit();
+        }
+
+        function cancelEdit() {
+            document.getElementById('edit-modal').classList.remove('show');
+            editingNode = null;
+        }
+
+        // Press Enter to save, Escape to cancel
+        document.getElementById('edit-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') saveEdit();
+            if (e.key === 'Escape') cancelEdit();
+        });
+
+        function exportPNG() {
+            const svgEl = document.getElementById("canvas");
+            const gElement = svgEl.querySelector('g');
+
+            // Get the bounding box of all content
+            const bbox = gElement.getBBox();
+
+            // Add padding
+            const padding = 50;
+            const exportWidth = bbox.width + (padding * 2);
+            const exportHeight = bbox.height + (padding * 2);
+
+            // Clone the SVG
+            const clonedSvg = svgEl.cloneNode(true);
+
+            // Set viewBox to capture all content with padding
+            clonedSvg.setAttribute('viewBox',
+                `${bbox.x - padding} ${bbox.y - padding} ${exportWidth} ${exportHeight}`);
+            clonedSvg.setAttribute('width', exportWidth);
+            clonedSvg.setAttribute('height', exportHeight);
+
+            // Remove any transform from the g element in clone
+            const clonedG = clonedSvg.querySelector('g');
+            if (clonedG) {
+                clonedG.removeAttribute('transform');
+            }
+
+            // Inline styles for text
+            const texts = clonedSvg.querySelectorAll('text');
+            texts.forEach(text => {
+                text.setAttribute('font-family', 'Inter, sans-serif');
+                text.setAttribute('font-size', '12px');
+                text.setAttribute('font-weight', '500');
+                text.setAttribute('fill', '#f8fafc');
+            });
+
+            // Inline styles for circles
+            const circles = clonedSvg.querySelectorAll('circle');
+            circles.forEach(circle => {
+                circle.setAttribute('fill', '#1e293b');
+            });
+
+            const serializer = new XMLSerializer();
+            let source = serializer.serializeToString(clonedSvg);
+
+            // Add XML namespaces
+            if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
+                source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+            }
+            if (!source.match(/^<svg[^>]+"http:\/\/www\.w3\.org\/1999\/xlink"/)) {
+                source = source.replace(/^<svg/, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
+            }
+
+            const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+
+            const image = new Image();
+            image.onload = () => {
+                const canvas = document.createElement("canvas");
+                canvas.width = exportWidth;
+                canvas.height = exportHeight;
+                const ctx = canvas.getContext("2d");
+
+                // Fill background
+                ctx.fillStyle = "#050a14";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Draw image
+                ctx.drawImage(image, 0, 0);
+
+                canvas.toBlob((blob) => {
+                    const a = document.createElement("a");
+                    a.download = "mindmap_edited.png";
+                    a.href = URL.createObjectURL(blob);
+                    a.click();
+                    URL.revokeObjectURL(url);
+                });
+            };
+
+            image.onerror = () => {
+                alert('Export failed. Please try again.');
+                URL.revokeObjectURL(url);
+            };
+
+            image.src = url;
+        }
+
+        window.addEventListener('resize', () => {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            svg.attr("width", width).attr("height", height);
+        });
+
+        init();
+    </script>
+</body>
+
+</html>

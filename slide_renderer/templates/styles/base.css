@@ -1,0 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: #020617;
+}
+
+.slide {
+  width: 1280px;
+  height: 720px;
+  padding: 80px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #0f172a, #020617);
+  position: relative;
+  overflow: hidden;
+}
+
+h1 {
+  font-size: 56px;
+  color: #f8fafc;
+  margin-bottom: 20px;
+}
+
+p {
+  font-size: 22px;
+  color: #e5e7eb;
+  line-height: 1.6;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 64px;
+  align-items: center;
+}
+
+.visual {
+  height: 420px;
+  border-radius: 32px;
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+}
